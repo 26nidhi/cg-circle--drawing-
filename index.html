@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circle Drawing Algorithms</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        .controls {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .input-group {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .input-field {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .input-field label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        .input-field input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-field input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        button {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .canvas-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .canvas-wrapper {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .canvas-wrapper h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        canvas {
+            display: block;
+            margin: 0 auto;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            background: white;
+        }
+        
+        .stats {
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .stats h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .stat-card h4 {
+            color: #667eea;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .stat-card p {
+            color: #555;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        
+        .stat-value {
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔵 Circle Drawing Algorithms Comparison</h1>
+        
+        <div class="controls">
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Center X:</label>
+                    <input type="number" id="centerX" value="250">
+                </div>
+                <div class="input-field">
+                    <label>Center Y:</label>
+                    <input type="number" id="centerY" value="250">
+                </div>
+                <div class="input-field">
+                    <label>Radius:</label>
+                    <input type="number" id="radius" value="100" min="1">
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="drawCircles()">Draw Circles</button>
+                <button class="btn-secondary" onclick="clearCanvas()">Clear</button>
+            </div>
+        </div>
+        
+        <div class="canvas-container">
+            <div class="canvas-wrapper">
+                <h2>Mid-Point Circle Algorithm</h2>
+                <canvas id="midpointCanvas" width="500" height="500"></canvas>
+            </div>
+            <div class="canvas-wrapper">
+                <h2>Bresenham's Circle Algorithm</h2>
+                <canvas id="bresenhamCanvas" width="500" height="500"></canvas>
+            </div>
+        </div>
+        
+        <div class="stats" id="stats"></div>
+    </div>
+
+    <script>
+        const midpointCanvas = document.getElementById('midpointCanvas');
+        const bresenhamCanvas = document.getElementById('bresenhamCanvas');
+        const midpointCtx = midpointCanvas.getContext('2d');
+        const bresenhamCtx = bresenhamCanvas.getContext('2d');
+        
+        let midpointStats = {};
+        let bresenhamStats = {};
+
+        // Helper function to draw a pixel
+        function drawPixel(ctx, x, y, color = '#667eea') {
+            ctx.fillStyle = color;
+            ctx.fillRect(x, y, 1, 1);
+        }
+
+        // Plot 8 symmetric points
+        function plot8Points(ctx, xc, yc, x, y) {
+            drawPixel(ctx, xc + x, yc + y);
+            drawPixel(ctx, xc - x, yc + y);
+            drawPixel(ctx, xc + x, yc - y);
+            drawPixel(ctx, xc - x, yc - y);
+            drawPixel(ctx, xc + y, yc + x);
+            drawPixel(ctx, xc - y, yc + x);
+            drawPixel(ctx, xc + y, yc - x);
+            drawPixel(ctx, xc - y, yc - x);
+        }
+
+        // Mid-Point Circle Drawing Algorithm
+        function midpointCircle(ctx, xc, yc, r) {
+            const startTime = performance.now();
+            let operations = 0;
+            let pixelsDrawn = 0;
+
+            let x = 0;
+            let y = r;
+            let p = 1 - r; // Initial decision parameter
+            
+            plot8Points(ctx, xc, yc, x, y);
+            pixelsDrawn += 8;
+
+            while (x < y) {
+                x++;
+                operations++;
+                
+                if (p < 0) {
+                    // Mid-point is inside the circle
+                    p = p + 2 * x + 1;
+                } else {
+                    // Mid-point is outside the circle
+                    y--;
+                    p = p + 2 * x - 2 * y + 1;
+                }
+                
+                plot8Points(ctx, xc, yc, x, y);
+                pixelsDrawn += 8;
+            }
+
+            const endTime = performance.now();
+            
+            return {
+                name: "Mid-Point Circle Algorithm",
+                executionTime: (endTime - startTime).toFixed(4),
+                operations: operations,
+                pixelsDrawn: pixelsDrawn,
+                description: "Uses decision parameter p = 1 - r. Increments x and conditionally decrements y based on whether the mid-point is inside or outside the circle."
+            };
+        }
+
+        // Bresenham's Circle Drawing Algorithm
+        function bresenhamCircle(ctx, xc, yc, r) {
+            const startTime = performance.now();
+            let operations = 0;
+            let pixelsDrawn = 0;
+
+            let x = 0;
+            let y = r;
+            let d = 3 - 2 * r; // Initial decision parameter
+            
+            plot8Points(ctx, xc, yc, x, y);
+            pixelsDrawn += 8;
+
+            while (x <= y) {
+                x++;
+                operations++;
+                
+                if (d < 0) {
+                    // Select E pixel
+                    d = d + 4 * x + 6;
+                } else {
+                    // Select SE pixel
+                    y--;
+                    d = d + 4 * (x - y) + 10;
+                }
+                
+                plot8Points(ctx, xc, yc, x, y);
+                pixelsDrawn += 8;
+            }
+
+            const endTime = performance.now();
+            
+            return {
+                name: "Bresenham's Circle Algorithm",
+                executionTime: (endTime - startTime).toFixed(4),
+                operations: operations,
+                pixelsDrawn: pixelsDrawn,
+                description: "Uses decision parameter d = 3 - 2r. Chooses between E and SE pixels based on decision parameter value."
+            };
+        }
+
+        // Draw grid
+        function drawGrid(ctx) {
+            ctx.strokeStyle = '#e0e0e0';
+            ctx.lineWidth = 0.5;
+            
+            for (let i = 0; i <= 500; i += 50) {
+                ctx.beginPath();
+                ctx.moveTo(i, 0);
+                ctx.lineTo(i, 500);
+                ctx.stroke();
+                
+                ctx.beginPath();
+                ctx.moveTo(0, i);
+                ctx.lineTo(500, i);
+                ctx.stroke();
+            }
+            
+            // Draw axes
+            ctx.strokeStyle = '#999';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(250, 0);
+            ctx.lineTo(250, 500);
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(0, 250);
+            ctx.lineTo(500, 250);
+            ctx.stroke();
+        }
+
+        function displayStats() {
+            const statsDiv = document.getElementById('stats');
+            statsDiv.innerHTML = `
+                <h3>📊 Performance Comparison</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>${midpointStats.name}</h4>
+                        <p><strong>Execution Time:</strong> <span class="stat-value">${midpointStats.executionTime} ms</span></p>
+                        <p><strong>Operations:</strong> <span class="stat-value">${midpointStats.operations}</span></p>
+                        <p><strong>Pixels Drawn:</strong> <span class="stat-value">${midpointStats.pixelsDrawn}</span></p>
+                        <p style="margin-top: 10px;">${midpointStats.description}</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>${bresenhamStats.name}</h4>
+                        <p><strong>Execution Time:</strong> <span class="stat-value">${bresenhamStats.executionTime} ms</span></p>
+                        <p><strong>Operations:</strong> <span class="stat-value">${bresenhamStats.operations}</span></p>
+                        <p><strong>Pixels Drawn:</strong> <span class="stat-value">${bresenhamStats.pixelsDrawn}</span></p>
+                        <p style="margin-top: 10px;">${bresenhamStats.description}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        function drawCircles() {
+            const xc = parseInt(document.getElementById('centerX').value);
+            const yc = parseInt(document.getElementById('centerY').value);
+            const r = parseInt(document.getElementById('radius').value);
+            
+            if (isNaN(xc) || isNaN(yc) || isNaN(r) || r <= 0) {
+                alert('Please enter valid values for center and radius!');
+                return;
+            }
+            
+            clearCanvas();
+            
+            // Draw Mid-Point Circle
+            midpointStats = midpointCircle(midpointCtx, xc, yc, r);
+            
+            // Draw Bresenham's Circle
+            bresenhamStats = bresenhamCircle(bresenhamCtx, xc, yc, r);
+            
+            // Display statistics
+            displayStats();
+        }
+
+        function clearCanvas() {
+            midpointCtx.clearRect(0, 0, 500, 500);
+            bresenhamCtx.clearRect(0, 0, 500, 500);
+            drawGrid(midpointCtx);
+            drawGrid(bresenhamCtx);
+        }
+
+        // Initialize
+        drawGrid(midpointCtx);
+        drawGrid(bresenhamCtx);
+        drawCircles();
+    </script>
+</body>
+</html>
